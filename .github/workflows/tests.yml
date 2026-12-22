@@ -1,0 +1,27 @@
+name: tests
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: matlab-actions/setup-matlab@v3
+        with:
+          products: Image_Processing_Toolbox
+      - uses: matlab-actions/run-tests@v3
+        with:
+          select-by-folder: tests
+      - uses: matlab-actions/run-command@v3
+        with:
+          command: addpath("examples"), run_demo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-results
+          path: results/
