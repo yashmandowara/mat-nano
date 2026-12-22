@@ -1,69 +1,68 @@
-# mat-nano
+# Nanomotor tracking in MATLAB
 
-MATLAB code that tracks a nanomotor in a microscope video and measures its
-position, speed and rotation.
+[![tests](https://github.com/yashmandowara/mat-nano/actions/workflows/tests.yml/badge.svg)](https://github.com/yashmandowara/mat-nano/actions/workflows/tests.yml)
 
-The original scripts were written in 2017 at the University of Hong Kong, under
-the supervision of Prof. Jinyao Tang. This is a cleaned-up version. The
-originals are in [`legacy/`](legacy).
+Follows a nanomotor through a microscope video and measures its position, speed
+and rotation.
 
-## Quick start
+![Tracking a generated rod and a real Janus particle](docs/tracking.gif)
 
-You need MATLAB R2021a or later with the Image Processing Toolbox.
+This began as a 2017 research project at the University of Hong Kong, supervised
+by Prof. Jinyao Tang, where I used video processing to measure how nanomotors
+move. I rewrote it in 2026 as one documented, tested function. The original
+scripts are in [`legacy/`](legacy).
 
-```matlab
-addpath("examples")
-run_demo
-```
+## Results
 
-This tracks two demo clips and saves a table and plots for each in `results/`.
+| Clip | Result |
+| --- | --- |
+| Generated rod with a known path | Position within 4 px and rotation within 5° in every measured frame |
+| Real microscope clip of a Janus particle | Followed through all 303 frames |
 
-To track your own video, draw a box around the nanomotor when asked:
+![Path, speed and rotation of the generated rod](docs/rod_results.png)
 
-```matlab
-results = track_nanomotor("clip.avi", RotationMethod="imregtform", OutputFolder="results");
-```
-
-`results` has one row per frame. Run `help track_nanomotor` for the columns and
-all the options.
+The gap in the plots is a simulated lamp flash. The tracker skips it and picks
+the rod up again.
 
 ## How it works
 
-1. An adaptive threshold separates the particle from the background.
-2. The largest object in the box is taken as the nanomotor, and the box moves
-   with it to the next frame.
-3. Aligning each outline with the previous one gives the rotation.
-4. Differentiating position and angle gives speed and angular velocity.
+1. **Segment:** an adaptive threshold separates the particle from an unevenly
+   lit background.
+2. **Follow:** the largest object in the box is the nanomotor, and the box moves
+   with it.
+3. **Measure rotation:** each outline is aligned with the previous one.
+4. **Differentiate:** a five-point difference gives speed and angular velocity.
 
-Rotation can be measured in two ways:
+The rewrite also fixed a bug in the original: it calculated angles with `acos`,
+so it could not tell clockwise from anticlockwise.
 
-- `"iat"` (default) is the alignment method used in 2017. It needs the Image
-  Alignment Toolbox (IAT) by Georgios Evangelidis, which is not included here
-  and is not covered by the automatic tests.
-- `"imregtform"` needs only the Image Processing Toolbox.
+## Try it
 
-## Good to know
-
-- Results are in pixels. Multiply by your microscope scale to get micrometres.
-- Speeds depend on the frame rate stored in the video. If it is wrong, set
-  `FrameRate`.
-- Rotation is anticlockwise positive. The 2017 scripts did not record direction,
-  so their angles can differ from these.
-- Trails or labels drawn on a video can pull the tracker off the particle.
-
-## Tests
+You need MATLAB R2021a or later and the Image Processing Toolbox.
 
 ```matlab
-runtests("tests")
+addpath("examples")
+run_demo                                   % both clips above
+
+results = track_nanomotor("clip.avi");     % your own video: draw a box to start
 ```
 
-The tests compare the tracker with a generated clip whose true path and rotation
-are known. They run on GitHub for every pull request.
+`results` is a table with one row per frame. See `help track_nanomotor` for the
+options, and run the tests with `runtests("tests")`.
+
+## Limits
+
+- It follows one particle at a time, and results are in pixels.
+- Trails or labels drawn on a video can pull the tracker off the particle.
+- Speed is noisy from frame to frame because it is not smoothed.
+- `RotationMethod="iat"` uses the alignment method from 2017. It needs the
+  separate Image Alignment Toolbox and is not covered by the tests.
 
 ## Credits
 
-`data/janus_particle.avi` is cropped and converted from `movie5.mpg` in
+The Janus particle clip is cropped and converted from `movie5.mpg` in
 [Supporting data to the publication: Impact of surface charge on the motion of
 light-activated Janus micromotors](https://doi.org/10.14278/rodare.878) by
 Larysa Baraban, licensed under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The tracking overlay
+in the animation was added here.

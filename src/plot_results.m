@@ -18,14 +18,21 @@ hold(ax, "on");
 plot(ax, results.x_px, results.y_px, "g-", LineWidth=1.5);
 title(ax, "Path");
 
-ax = nexttile(layout, 2);
+hasRotation = any(~isnan(results.angle_deg));
+if hasRotation
+    ax = nexttile(layout, 2);
+else
+    ax = nexttile(layout, 2, [2 1]);
+end
 plot(ax, results.time_s, results.speed_px_s);
 grid(ax, "on");
 ylabel(ax, "Speed (px/s)");
 
-ax = nexttile(layout, 4);
-plot(ax, results.time_s, results.angle_deg);
-grid(ax, "on");
+if hasRotation
+    ax = nexttile(layout, 4);
+    plot(ax, results.time_s, results.angle_deg);
+    grid(ax, "on");
+    ylabel(ax, "Rotation (deg)");
+end
 xlabel(ax, "Time (s)");
-ylabel(ax, "Rotation (deg)");
 end

@@ -25,8 +25,7 @@ classdef TrackingTest < matlab.unittest.TestCase
 
     methods (Test)
         function rodPositionAndRotation(testCase)
-            results = track_nanomotor(testCase.RodFile, ...
-                InitialBox=testCase.RodBox, RotationMethod="imregtform");
+            results = track_nanomotor(testCase.RodFile, InitialBox=testCase.RodBox);
             ok = results.valid;
             testCase.verifyEqual(find(~ok), (201:203)');
             distance = hypot(results.x_px - testCase.Truth.x_px, ...
@@ -93,7 +92,8 @@ classdef TrackingTest < matlab.unittest.TestCase
         function missingToolboxIsReported(testCase)
             testCase.assumeEmpty(which("iat_ecc"));
             testCase.verifyError(@() track_nanomotor(testCase.RodFile, ...
-                InitialBox=testCase.RodBox), "track_nanomotor:missingIAT");
+                InitialBox=testCase.RodBox, RotationMethod="iat"), ...
+                "track_nanomotor:missingIAT");
         end
     end
 end
