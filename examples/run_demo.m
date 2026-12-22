@@ -1,5 +1,4 @@
 %RUN_DEMO Track both demo clips and save the results in results/.
-% Uses imregtform for rotation, so only the Image Processing Toolbox is needed.
 
 root = fileparts(fileparts(mfilename("fullpath")));
 addpath(root, fullfile(root, "examples"));
@@ -18,7 +17,7 @@ janus = track_nanomotor(fullfile(root, "data", "janus_particle.avi"), ...
 rodFile = fullfile(resultsFolder, "rotating_rod.avi");
 truth = generate_rod_clip(rodFile);
 rod = track_nanomotor(rodFile, InitialBox=[125 195 90 90], ...
-    RotationMethod="imregtform", OutputFolder=fullfile(resultsFolder, "rod"));
+    OutputFolder=fullfile(resultsFolder, "rod"));
 
 fprintf("Janus particle: tracked in %d of %d frames\n", sum(janus.valid), height(janus));
 fprintf("Rotating rod: final angle %.1f deg (true value %.1f)\n", ...

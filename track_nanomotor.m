@@ -23,7 +23,7 @@ function results = track_nanomotor(videoFile, options)
 %     InitialBox      [x y width height] in pixels; skips the interactive step
 %     FrameRate       Frames per second; overrides the rate stored in the file
 %     Sensitivity     Adaptive threshold sensitivity, 0 to 1 (default 0.58)
-%     RotationMethod  "iat" (default), "imregtform" or "none"
+%     RotationMethod  "imregtform" (default), "iat" or "none"
 %     BlankLevels     Frames with a mean gray level at or beyond these
 %                     [dark bright] limits are skipped (default [2 253])
 %     OutputFolder    Folder for results.csv and plots (default: not saved)
@@ -41,7 +41,7 @@ arguments
     options.FrameRate double = []
     options.Sensitivity (1,1) double {mustBeInRange(options.Sensitivity, 0, 1)} = 0.58
     options.RotationMethod (1,1) string ...
-        {mustBeMember(options.RotationMethod, ["iat", "imregtform", "none"])} = "iat"
+        {mustBeMember(options.RotationMethod, ["imregtform", "iat", "none"])} = "imregtform"
     options.BlankLevels (1,2) double = [2 253]
     options.OutputFolder (1,1) string = ""
 end
