@@ -1,0 +1,11 @@
+# Generated output and personal videos
+/results/
+*.avi
+*.mp4
+!/data/janus_particle.avi
+
+# MATLAB
+*.asv
+*.m~
+*.mex*
+slprj/
